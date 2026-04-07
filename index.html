@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mapa Astral Profissional</title>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600;700;900&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: #0a0a12;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  .flyer {
+    width: 480px;
+    min-height: 720px;
+    background: radial-gradient(ellipse at 50% 0%, #1a0a3a 0%, #0d0820 40%, #070510 100%);
+    border: 1px solid rgba(212, 175, 55, 0.3);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 50px 40px 40px;
+    gap: 0;
+  }
+
+  /* Decorative corners */
+  .corner {
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-color: rgba(212, 175, 55, 0.5);
+    border-style: solid;
+  }
+  .corner-tl { top: 14px; left: 14px; border-width: 1px 0 0 1px; }
+  .corner-tr { top: 14px; right: 14px; border-width: 1px 1px 0 0; }
+  .corner-bl { bottom: 14px; left: 14px; border-width: 0 0 1px 1px; }
+  .corner-br { bottom: 14px; right: 14px; border-width: 0 1px 1px 0; }
+
+  /* Stars */
+  .stars {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite;
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: var(--o, 0.6); transform: scale(1); }
+    50% { opacity: 0.1; transform: scale(0.5); }
+  }
+
+  /* Glow orb behind price */
+  .orb {
+    position: absolute;
+    width: 300px;
+    height: 300px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgba(120, 50, 200, 0.25) 0%, transparent 70%);
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    pointer-events: none;
+  }
+
+  /* Divider line */
+  .divider {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 18px 0;
+  }
+  .divider::before, .divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(to right, transparent, rgba(212,175,55,0.5), transparent);
+  }
+  .divider-icon {
+    color: #d4af37;
+    font-size: 14px;
+    letter-spacing: 4px;
+  }
+
+  /* Header */
+  .badge {
+    font-family: 'Cinzel', serif;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 4px;
+    color: #d4af37;
+    text-transform: uppercase;
+    background: rgba(212,175,55,0.08);
+    border: 1px solid rgba(212,175,55,0.3);
+    padding: 5px 18px;
+    border-radius: 2px;
+    margin-bottom: 22px;
+    animation: fadeUp 0.8s ease both;
+  }
+
+  h1 {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 40px;
+    line-height: 1.05;
+    color: #d4af37;
+    text-align: center;
+    letter-spacing: 2px;
+    text-shadow: 0 0 40px rgba(212,175,55,0.4), 0 2px 8px rgba(0,0,0,0.8);
+    animation: fadeUp 0.8s ease 0.1s both;
+  }
+
+  .subtitle {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 17px;
+    font-weight: 300;
+    color: rgba(255,255,255,0.65);
+    text-align: center;
+    letter-spacing: 0.5px;
+    margin-top: 10px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  /* Benefits */
+  .benefits {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    animation: fadeUp 0.8s ease 0.35s both;
+  }
+
+  .benefit-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 12px 18px;
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(212,175,55,0.12);
+    border-left: 2px solid rgba(212,175,55,0.5);
+    border-radius: 2px;
+    transition: background 0.3s;
+  }
+  .benefit-item:hover {
+    background: rgba(212,175,55,0.07);
+  }
+  .benefit-icon {
+    font-size: 18px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 0 6px rgba(212,175,55,0.6));
+  }
+  .benefit-text {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 16px;
+    font-weight: 400;
+    color: rgba(255,255,255,0.88);
+    letter-spacing: 0.3px;
+  }
+
+  /* Price block */
+  .price-block {
+    text-align: center;
+    animation: fadeUp 0.8s ease 0.5s both;
+  }
+
+  .price-label {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 5px;
+    color: rgba(212,175,55,0.7);
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+
+  .price {
+    font-family: 'Cinzel', serif;
+    font-weight: 900;
+    font-size: 68px;
+    color: #f5e070;
+    line-height: 1;
+    text-shadow: 0 0 60px rgba(212,175,55,0.5), 0 4px 20px rgba(0,0,0,0.9);
+    letter-spacing: -1px;
+  }
+  .price sup {
+    font-size: 28px;
+    vertical-align: super;
+    letter-spacing: 1px;
+  }
+
+  .payment-note {
+    display: inline-block;
+    margin-top: 12px;
+    background: linear-gradient(135deg, rgba(120,50,200,0.3), rgba(60,20,120,0.4));
+    border: 1px solid rgba(212,175,55,0.35);
+    padding: 7px 22px;
+    border-radius: 2px;
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    color: #d4af37;
+    text-transform: uppercase;
+  }
+
+  /* CTA Button */
+  .cta {
+    width: 100%;
+    padding: 16px;
+    background: linear-gradient(135deg, #c9961a 0%, #f5e070 50%, #c9961a 100%);
+    border: none;
+    border-radius: 2px;
+    font-family: 'Cinzel', serif;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 3px;
+    color: #0d0820;
+    text-transform: uppercase;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+    text-align: center;
+    box-shadow: 0 8px 30px rgba(212,175,55,0.3);
+    animation: fadeUp 0.8s ease 0.65s both;
+    transition: box-shadow 0.3s, transform 0.2s;
+  }
+  .cta:hover {
+    box-shadow: 0 12px 40px rgba(212,175,55,0.5);
+    transform: translateY(-1px);
+  }
+  .cta::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent 30%, rgba(255,255,255,0.3) 50%, transparent 70%);
+    transform: translateX(-100%);
+    animation: shimmer 2.5s ease 2s infinite;
+  }
+  @keyframes shimmer {
+    to { transform: translateX(200%); }
+  }
+
+  /* Footer contact */
+  .footer {
+    text-align: center;
+    animation: fadeUp 0.8s ease 0.8s both;
+  }
+
+  .phone {
+    font-family: 'Cinzel', serif;
+    font-size: 22px;
+    font-weight: 600;
+    color: #d4af37;
+    letter-spacing: 2px;
+    text-shadow: 0 0 20px rgba(212,175,55,0.3);
+  }
+
+  .whatsapp-note {
+    font-family: 'Cormorant Garamond', serif;
+    font-style: italic;
+    font-size: 14px;
+    color: rgba(255,255,255,0.45);
+    margin-top: 4px;
+    letter-spacing: 0.5px;
+  }
+
+  .brand {
+    font-family: 'Cinzel', serif;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 5px;
+    color: rgba(212,175,55,0.5);
+    margin-top: 10px;
+    text-transform: uppercase;
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(16px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+<div class="flyer">
+  <!-- Decorative corners -->
+  <div class="corner corner-tl"></div>
+  <div class="corner corner-tr"></div>
+  <div class="corner corner-bl"></div>
+  <div class="corner corner-br"></div>
+
+  <!-- Stars -->
+  <div class="stars" id="stars"></div>
+
+  <!-- Glow orb -->
+  <div class="orb"></div>
+
+  <!-- Badge -->
+  <div class="badge">✦ Astrologia ✦</div>
+
+  <!-- Title -->
+  <h1>Mapa Astral<br>Profissional</h1>
+
+  <p class="subtitle">Descubra o que os astros revelam sobre você</p>
+
+  <div class="divider"><span class="divider-icon">✦ ✦ ✦</span></div>
+
+  <!-- Benefits -->
+  <div class="benefits">
+    <div class="benefit-item">
+      <span class="benefit-icon">🌟</span>
+      <span class="benefit-text">Interpretação completa e personalizada</span>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">🪐</span>
+      <span class="benefit-text">Análise dos planetas, signos e casas</span>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">📄</span>
+      <span class="benefit-text">Relatório detalhado em PDF</span>
+    </div>
+    <div class="benefit-item">
+      <span class="benefit-icon">💬</span>
+      <span class="benefit-text">Entrega rápida pelo WhatsApp</span>
+    </div>
+  </div>
+
+  <div class="divider"><span class="divider-icon">✦ ✦ ✦</span></div>
+
+  <!-- Price -->
+  <div class="price-block">
+    <p class="price-label">apenas</p>
+    <div class="price"><sup>R$</sup> 79,90</div>
+    <div class="payment-note">Pagamento somente depois de pronto!</div>
+  </div>
+
+  <div style="height: 20px;"></div>
+
+  <!-- CTA -->
+  <div class="cta">✦ &nbsp; Peça o Seu Agora &nbsp; ✦</div>
+
+  <div class="divider"><span class="divider-icon">✦ ✦ ✦</span></div>
+
+  <!-- Footer -->
+  <div class="footer">
+    <div class="phone">(71) 9 8167-3082</div>
+    <div class="whatsapp-note">WhatsApp — Resposta rápida!</div>
+    <div class="brand">Guimarães Digital</div>
+  </div>
+</div>
+
+<script>
+  // Generate random stars
+  const starsContainer = document.getElementById('stars');
+  for (let i = 0; i < 60; i++) {
+    const star = document.createElement('div');
+    star.classList.add('star');
+    const size = Math.random() * 2.2 + 0.5;
+    star.style.cssText = `
+      width: ${size}px;
+      height: ${size}px;
+      top: ${Math.random() * 100}%;
+      left: ${Math.random() * 100}%;
+      --o: ${Math.random() * 0.5 + 0.2};
+      --d: ${Math.random() * 3 + 2}s;
+      animation-delay: ${Math.random() * 4}s;
+    `;
+    starsContainer.appendChild(star);
+  }
+</script>
+</body>
+</html>
+
